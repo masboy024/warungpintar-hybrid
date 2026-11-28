@@ -1,0 +1,124 @@
+:root {
+  --bg: #f6f3ec;
+  --card: #fffdf8;
+  --ink: #23211c;
+  --muted: #6f6a5e;
+  --line: #e4ddcd;
+  --green: #1d7a4f;
+  --green-bg: #e3f2e9;
+  --amber: #9a6b00;
+  --amber-bg: #fdf1d7;
+  --blue: #145da0;
+  --blue-bg: #e2eefb;
+  --red: #b3261e;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+code { background: #efe9db; padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.9em; }
+
+.topbar {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  padding: 18px 22px;
+  background: #14532d; color: #fff;
+}
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { font-size: 2rem; }
+.topbar h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.2px; }
+.subtitle { margin: 0; opacity: 0.85; font-size: 0.85rem; }
+.status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.pill-mock { background: var(--amber-bg); color: var(--amber); border-color: #ecd28a; }
+.pill-live { background: var(--green-bg); color: var(--green); border-color: #9fd0b4; }
+.pill-unknown { background: #eee9dc; color: var(--muted); }
+.pill-ondevice { background: var(--green-bg); color: var(--green); border-color: #9fd0b4; }
+.pill-cloud { background: var(--blue-bg); color: var(--blue); border-color: #a9c8e8; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+.card h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.en { color: var(--muted); font-weight: 400; font-size: 0.85em; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.mock-note {
+  background: var(--amber-bg);
+  border: 1px solid #ecd28a;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.entry-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr 1fr auto;
+  gap: 10px; align-items: end;
+}
+.entry-form label { display: grid; gap: 4px; font-size: 0.9rem; font-weight: 600; }
+input, textarea {
+  font: inherit; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: #fff; color: var(--ink); width: 100%;
+}
+textarea { resize: vertical; }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: 9px 16px; border-radius: 9px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+}
+.btn:hover { background: #f2ede1; }
+.btn:disabled { opacity: 0.55; cursor: wait; }
+.btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn-primary:hover { background: #16603e; }
+.btn-danger { color: var(--red); border-color: #ecc5c2; }
+.btn-danger:hover { background: #fdeceb; }
+
+.notes-details { margin-top: 14px; }
+.notes-details summary { cursor: pointer; font-weight: 600; }
+.notes-details textarea { margin: 10px 0; }
+
+.table-wrap { overflow-x: auto; margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-size: 0.85rem; }
+td.stock-low { color: var(--red); font-weight: 700; }
+.row-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+
+.result {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  background: #fbf8f1;
+}
+.result-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.result pre {
+  margin: 0; white-space: pre-wrap; word-wrap: break-word;
+  font: inherit; font-size: 0.98rem;
+}
+.footer { text-align: center; margin-top: 8px; }
+
+@media (max-width: 720px) {
+  .entry-form { grid-template-columns: 1fr 1fr; }
+  .entry-form .btn-primary { grid-column: 1 / -1; }
+}
