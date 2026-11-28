@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="WarungPintar — offline-first AI assistant for Indonesian warung & UMKM. Hybrid AI: on-device Gemini Nano when available, cloud Gemini otherwise. Built with Firebase AI Logic."
+    />
+    <title>WarungPintar — Asisten AI Warung (Hybrid AI)</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2314532d'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3EW%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l1.5-5h15L21 9" />
+            <path d="M3 9h18M4 9v11h16V9" />
+            <path d="M9 20v-6h6v6" />
+          </svg>
+        </span>
+        <div>
+          <h1>WarungPintar</h1>
+          <p class="subtitle">Asisten AI offline-first untuk warung &amp; UMKM · Offline-first AI assistant for small shops</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="mode-pill" class="pill pill-mock" title="Mode aplikasi">MOCK MODE</span>
+        <span id="device-pill" class="pill pill-unknown" title="Status model on-device (Gemini Nano)">On-device: memeriksa…</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card explainer">
+        <h2>Bagaimana Hybrid AI bekerja di sini? <span class="en">How does Hybrid AI work here?</span></h2>
+        <p>
+          <strong>Ringkasan cepat &amp; restock</strong> memakai model hybrid Firebase AI Logic
+          (<code>mode: PREFER_ON_DEVICE</code>): bila Chrome di perangkat ini punya Gemini Nano,
+          jawaban dihitung <strong>di perangkat — gratis &amp; tetap jalan offline</strong>; bila tidak,
+          otomatis beralih ke Gemini di cloud. <strong>Laporan mingguan &amp; saran harga</strong> memakai
+          cloud Gemini (<code>ONLY_IN_CLOUD</code>) untuk penalaran yang lebih dalam. Setiap jawaban
+          menampilkan lencana jalur yang benar-benar melayaninya.
+        </p>
+        <p class="mock-note" id="mock-note">
+          ⚠️ <strong>MOCK MODE:</strong> config Firebase belum ditempel — jawaban AI dihitung lokal
+          dari data yang sama (analisis deterministik, tanpa mengarang). Tempel config asli
+          di <code>src/firebase-config.ts</code> untuk mengaktifkan Firebase AI Logic sungguhan.
+        </p>
+      </section>
+
+      <section class="card" id="entry-section">
+        <h2>1 · Catat Penjualan &amp; Stok <span class="en">Record daily sales &amp; stock</span></h2>
+        <form id="entry-form" class="entry-form">
+          <label>
+            Nama barang <span class="en">Item</span>
+            <input id="f-item" type="text" placeholder="cth: Kopi Sachet" required maxlength="60" />
+          </label>
+          <label>
+            Terjual <span class="en">Sold</span>
+            <input id="f-qty" type="number" min="0" step="1" value="1" required />
+          </label>
+          <label>
+            Harga satuan (Rp) <span class="en">Unit price</span>
+            <input id="f-price" type="number" min="0" step="100" value="1500" required />
+          </label>
+          <label>
+            Stok tersisa <span class="en">Stock left</span>
+            <input id="f-stock" type="number" min="0" step="1" value="10" required />
+          </label>
+          <button type="submit" class="btn btn-primary">＋ Tambah</button>
+        </form>
+
+        <details class="notes-details">
+          <summary>Atau tempel catatan bebas (satu penjualan per baris) · <span class="en">paste free-text notes</span></summary>
+          <textarea
+            id="f-notes"
+            rows="4"
+            placeholder="Kopi Sachet 12 @1500&#10;Gula 1kg 5 @17500&#10;Beras stok 3"
+          ></textarea>
+          <button id="btn-parse-notes" type="button" class="btn">Uraikan catatan</button>
+          <p id="notes-result" class="muted"></p>
+        </details>
+
+        <div class="table-wrap">
+          <table id="entries-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Barang</th>
+                <th>Terjual</th>
+                <th>Harga</th>
+                <th>Subtotal</th>
+                <th>Stok</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="entries-body">
+              <tr>
+                <td colspan="7" class="muted">Belum ada data — tambah penjualan atau muat contoh data.</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4"><strong>Total</strong></td>
+                <td id="total-cell"><strong>Rp0</strong></td>
+                <td colspan="2" id="count-cell" class="muted"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="row-actions">
+          <button id="btn-demo" type="button" class="btn">Muat contoh data (7 hari)</button>
+          <button id="btn-clear" type="button" class="btn btn-danger">Hapus semua</button>
+          <span id="save-state" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card" id="summary-section">
+        <h2>2 · Ringkasan Cepat &amp; Peringatan Restock <span class="en">Quick summary &amp; restock alerts</span></h2>
+        <p class="muted">Jalur: <strong>hybrid</strong> — on-device Gemini Nano bila tersedia, fallback cloud Gemini.</p>
+        <button id="btn-summary" type="button" class="btn btn-primary">⚡ Buat Ringkasan</button>
+        <span id="device-progress" class="muted"></span>
+        <div id="summary-result" class="result" hidden>
+          <div class="result-head">
+            <span id="summary-badge" class="pill">—</span>
+            <span id="summary-latency" class="muted"></span>
+          </div>
+          <pre id="summary-text"></pre>
+          <p id="summary-note" class="muted"></p>
+        </div>
+      </section>
+
+      <section class="card" id="weekly-section">
+        <h2>3 · Laporan Mingguan &amp; Saran Harga <span class="en">Weekly report &amp; pricing advice</span></h2>
+        <p class="muted">Jalur: <strong>cloud</strong> — Gemini di cloud untuk analisis 7 hari yang lebih dalam.</p>
+        <button id="btn-weekly" type="button" class="btn btn-primary">📊 Buat Laporan Mingguan</button>
+        <div id="weekly-result" class="result" hidden>
+          <div class="result-head">
+            <span id="weekly-badge" class="pill">—</span>
+            <span id="weekly-latency" class="muted"></span>
+          </div>
+          <pre id="weekly-text"></pre>
+          <p id="weekly-note" class="muted"></p>
+        </div>
+      </section>
+
+      <footer class="muted footer">
+        WarungPintar · dibangun untuk #BuildHybridAI 2026 (Devpost) dengan Firebase AI Logic —
+        hybrid inference (Gemini Nano on-device + Gemini cloud), App Check, Firestore.
+        Data tersimpan lokal di perangkat; bila Firebase aktif, data juga dicerminkan ke Firestore.
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
